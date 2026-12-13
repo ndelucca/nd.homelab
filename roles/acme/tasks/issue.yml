@@ -40,6 +40,8 @@
   loop_control:
     label: "{{ item.item.name }}"
   when: not item.stat.exists
+  # Sólo corre para los certs que faltan (el `when` de arriba), y cuando corre emite uno.
+  changed_when: true
   register: acme_issue
   notify: reload acme service
 

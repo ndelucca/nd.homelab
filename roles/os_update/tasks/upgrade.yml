@@ -35,6 +35,9 @@
   ansible.builtin.dnf:
     name: "*"
     state: latest
+    # Sólo actualiza lo instalado (con "*" dnf hace upgrade-all igual); además es lo que
+    # ansible-lint pide para aceptar `state: latest` (regla package-latest).
+    update_only: true
     security: "{{ os_update_security_only | bool }}"
     update_cache: true
   become: true

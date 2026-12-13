@@ -1,6 +1,6 @@
 ---
 # Lint estático de Ansible en cada push / PR. Corre en el CI (no en la PC local, que es lenta):
-# yamllint + ansible-lint con la config ya versionada (.yamllint, .ansible-lint perfil moderate).
+# yamllint + ansible-lint con la config ya versionada (.yamllint, .ansible-lint perfil production).
 # No necesita el vault: los linters parsean la estructura, no desencriptan valores !vault.
 name: lint
 

@@ -33,6 +33,8 @@
 
     - name: Uninstall AdGuard Home service
       ansible.builtin.command: "{{ adguard_install_dir }}/AdGuardHome -s uninstall"
+      # Sólo corre si el binario existe; un rc 0 quiere decir que desinstaló el servicio.
+      changed_when: uninstall_result.rc == 0
       failed_when: false
       when: adguard_binary.stat.exists
       register: uninstall_result
