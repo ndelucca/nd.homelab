@@ -37,6 +37,7 @@
       Accept: application/vnd.github+json
   register: acme_lego_release_api
   failed_when: false
+  check_mode: false  # GET read-only: sin esto el dry-run no puede resolver la versión target
   when: acme_version == 'latest'
 
 - name: Determine requested lego version string
@@ -80,6 +81,7 @@
     url: "https://github.com/{{ acme_github_repo }}/releases/download/v{{ acme_lego_target }}/lego_{{ acme_lego_target }}_checksums.txt"
     return_content: true
   register: acme_lego_checksums
+  check_mode: false  # GET read-only: deja que el dry-run llegue hasta el download con el sha real
   when: acme_lego_needs_install
 
 - name: Extract expected SHA256 for the lego archive
@@ -96,14 +98,14 @@
     dest: "{{ acme_lego_tmp.path }}/lego.tar.gz"
     checksum: "sha256:{{ acme_lego_sha256 }}"
     mode: '0644'
-  when: acme_lego_needs_install
+  when: acme_lego_needs_install and acme_lego_tmp.path is defined
 
 - name: Extract lego archive
   ansible.builtin.unarchive:
     src: "{{ acme_lego_tmp.path }}/lego.tar.gz"
     dest: "{{ acme_lego_tmp.path }}"
     remote_src: true
-  when: acme_lego_needs_install
+  when: acme_lego_needs_install and acme_lego_tmp.path is defined
 
 - name: Install lego binary
   ansible.builtin.copy:
@@ -114,7 +116,7 @@
     group: root
     mode: '0755'
   become: true
-  when: acme_lego_needs_install
+  when: acme_lego_needs_install and acme_lego_tmp.path is defined
 
 - name: Clean up temporary download directory
   ansible.builtin.file:

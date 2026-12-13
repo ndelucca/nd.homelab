@@ -15,6 +15,7 @@
   register: filebrowser_installed_raw
   changed_when: false
   failed_when: false
+  check_mode: false  # solo lectura; debe correr para que el chequeo de versión funcione en --check
   when: filebrowser_binary.stat.exists
 
 - name: Resolve latest FileBrowser release from GitHub
@@ -24,6 +25,7 @@
       Accept: application/vnd.github+json
   register: filebrowser_release_api
   failed_when: false
+  check_mode: false  # GET read-only: sin esto el dry-run no puede resolver la versión target
   when: filebrowser_version == 'latest'
 
 - name: Determine requested FileBrowser version string
@@ -67,6 +69,7 @@
     url: "https://github.com/{{ filebrowser_github_repo }}/releases/download/v{{ filebrowser_target_version }}/filebrowser_{{ filebrowser_target_version }}_checksums.txt"
     return_content: true
   register: filebrowser_checksums
+  check_mode: false  # GET read-only: deja que el dry-run llegue hasta el download con el sha real
   when: filebrowser_needs_install
 
 - name: Extract expected SHA256 for the FileBrowser archive
@@ -83,14 +86,15 @@
     dest: "{{ filebrowser_download_dir.path }}/filebrowser.tar.gz"
     checksum: "sha256:{{ filebrowser_archive_sha256 }}"
     mode: '0644'
-  when: filebrowser_needs_install
+  # En --check el tempfile no corre y no hay directorio: no hay nada que descargar.
+  when: filebrowser_needs_install and filebrowser_download_dir.path is defined
 
 - name: Extract FileBrowser archive
   ansible.builtin.unarchive:
     src: "{{ filebrowser_download_dir.path }}/filebrowser.tar.gz"
     dest: "{{ filebrowser_download_dir.path }}"
     remote_src: true
-  when: filebrowser_needs_install
+  when: filebrowser_needs_install and filebrowser_download_dir.path is defined
 
 - name: Install FileBrowser binary
   ansible.builtin.copy:
@@ -102,7 +106,7 @@
     mode: '0755'
   become: true
   notify: Restart filebrowser
-  when: filebrowser_needs_install
+  when: filebrowser_needs_install and filebrowser_download_dir.path is defined
 
 - name: Clean up temporary download directory
   ansible.builtin.file:
