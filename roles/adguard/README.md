@@ -27,7 +27,7 @@ sistemas Fedora.
 
 | Variable | Default | Descripción |
 |----------|---------|-------------|
-| `adguard_version` | `v0.107.77` | Versión pinned de AdGuard Home (mantener en sync con `adguard_schema_version`) |
+| `adguard_version` | `v1.0.2` | Versión pinned de AdGuard Home (mantener en sync con `adguard_schema_version`) |
 | `adguard_install_dir` | `/usr/local/bin` | Directorio de instalación del binario |
 | `adguard_working_dir` | `/opt/AdGuardHome` | Directorio de trabajo para datos y config |
 | `adguard_user` | `ndelucca` | Usuario de sistema para AdGuard Home |

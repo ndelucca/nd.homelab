@@ -7,9 +7,11 @@
 # con adguard_schema_version más abajo — el config templado lleva un schema_version
 # que debe coincidir con el schema nativo del binario, o AdGuard re-migra el config
 # en cada reinicio y puede descartar campos que el template no modela. El schema
-# nativo de v0.107.79 sigue siendo 34 (LastSchemaVersion de confmigrate). Poné 'latest' solo
-# si además dejás de templar por completo AdGuardHome.yaml. Subí ambos juntos.
-adguard_version: v0.107.79
+# nativo de v1.0.x es 35 (LastSchemaVersion de internal/configmigrate). Ojo: el release de
+# v1.0.0 dice "mismo schema que v0.107.x" y NO es cierto, pasó de 34 a 35; mirá siempre el
+# código del tag, no las release notes. Poné 'latest' solo si además dejás de templar por
+# completo AdGuardHome.yaml. Subí ambos juntos.
+adguard_version: v1.0.2
 adguard_github_repo: AdguardTeam/AdGuardHome
 adguard_install_dir: /usr/local/bin
 adguard_working_dir: /opt/AdGuardHome
@@ -121,5 +123,6 @@ adguard_rewrites_enabled: true
 adguard_protection_enabled: true
 
 # Versión del schema. DEBE coincidir con el schema nativo del adguard_version fijado
-# (ver la nota allá). v0.107.79 -> 34. Subí ambos juntos al actualizar.
-adguard_schema_version: 34
+# (ver la nota allá). v1.0.2 -> 35 (la migración 34->35 sólo toca algo si se usaba el flag
+# --no-etc-hosts, que acá no se usa). Subí ambos juntos al actualizar.
+adguard_schema_version: 35
