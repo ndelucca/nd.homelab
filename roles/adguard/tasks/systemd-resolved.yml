@@ -27,6 +27,7 @@
     dest: /etc/resolv.conf.backup
     remote_src: true
     force: false
+    mode: preserve  # el backup conserva los permisos del original
   become: true
 
 # `state: link` + `force: true` es idempotente: solo reescribe /etc/resolv.conf
@@ -61,7 +62,9 @@
     port: 53
     state: stopped
     timeout: 30
-  ignore_errors: true
+  # Espera best-effort: un timeout acá no es fatal por sí solo. La tarea siguiente
+  # reporta el estado del :53, y si sigue ocupado el arranque de AdGuard falla al bindear.
+  failed_when: false
   # En check mode el shell de arriba se saltea y stdout queda vacío (el gate daría
   # True); wait_for tampoco corre en check mode, pero el guard lo deja explícito.
   when:
